@@ -66,14 +66,14 @@ if (musicBtn && bgMusic) {
   if (!field) return;
 
   const colors = [
-    '#2d6a4f',
-    '#40916c',
-    '#52b788',
-    '#74c69d',
-    '#95d5b2',
-    '#1b4332',
+    '#6d4c9c',
+    '#8b6bb7',
+    '#a78bfa',
+    '#c4b5fd',
+    '#ddd6fe',
+    '#4a2c7a',
     '#ffffff',
-    '#b7e4c7',
+    '#b79ced',
   ];
 
   const shapes = [
