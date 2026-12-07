@@ -525,11 +525,12 @@
     </svg>
   </button>
 
-  <!-- Optional Background Audio (add music.mp3 to folder to enable) -->
-  <audio id="bgMusic" loop preload="none">
-    <source src="music.mp3" type="audio/mpeg">
-  </audio>
+  <!-- Hidden YouTube Background Music Player -->
+  <div id="ytMusicWrap" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;bottom:0;left:0;" aria-hidden="true">
+    <div id="ytMusicPlayer"></div>
+  </div>
 
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script src="script.js"></script>
 </body>
 </html>

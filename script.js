@@ -5,15 +5,77 @@
 const NIKKAH_TARGET_MS = new Date('2027-01-18T11:00:00+05:30').getTime();
 const RSVP_WHATSAPP_NUMBER = '971506127201';
 
-// 1. Splash Overlay & Background Music
+// 1. Splash Overlay & YouTube Background Music (rCiyNdXVRss)
 const splashOverlay = document.getElementById('splashOverlay');
 const openInvitationBtn = document.getElementById('openInvitationBtn');
 const musicBtn = document.getElementById('musicBtn');
-const bgMusic = document.getElementById('bgMusic');
+const YT_VIDEO_ID = 'rCiyNdXVRss';
+
+let ytPlayer = null;
+let ytReady = false;
+let wantAutoPlay = false;
 
 function setMusicState(isPlaying) {
   if (!musicBtn) return;
   musicBtn.classList.toggle('playing', isPlaying);
+}
+
+function startBackgroundMusic() {
+  wantAutoPlay = true;
+  if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+    try {
+      ytPlayer.unMute();
+      ytPlayer.setVolume(65);
+      ytPlayer.playVideo();
+      setMusicState(true);
+    } catch {
+      setMusicState(false);
+    }
+  }
+}
+
+window.onYouTubeIframeAPIReady = function () {
+  if (!window.YT || !window.YT.Player) return;
+  ytPlayer = new window.YT.Player('ytMusicPlayer', {
+    height: '1',
+    width: '1',
+    videoId: YT_VIDEO_ID,
+    playerVars: {
+      autoplay: 1,
+      loop: 1,
+      playlist: YT_VIDEO_ID,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      modestbranding: 1,
+      playsinline: 1,
+    },
+    events: {
+      onReady: () => {
+        ytReady = true;
+        if (wantAutoPlay) {
+          startBackgroundMusic();
+        }
+      },
+      onStateChange: (event) => {
+        if (!window.YT) return;
+        if (event.data === window.YT.PlayerState.PLAYING) {
+          setMusicState(true);
+        } else if (
+          event.data === window.YT.PlayerState.PAUSED ||
+          event.data === window.YT.PlayerState.CUED
+        ) {
+          setMusicState(false);
+        } else if (event.data === window.YT.PlayerState.ENDED) {
+          ytPlayer.playVideo();
+        }
+      },
+    },
+  });
+};
+
+if (window.YT && window.YT.Player && !ytPlayer) {
+  window.onYouTubeIframeAPIReady();
 }
 
 if (openInvitationBtn && splashOverlay) {
@@ -31,29 +93,19 @@ if (openInvitationBtn && splashOverlay) {
       musicBtn.classList.add('visible');
     }
 
-    if (bgMusic) {
-      bgMusic.volume = 0.55;
-      const playPromise = bgMusic.play();
-      if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => setMusicState(true))
-          .catch(() => setMusicState(false));
-      }
-    }
+    startBackgroundMusic();
   });
 }
 
-if (musicBtn && bgMusic) {
+if (musicBtn) {
   musicBtn.addEventListener('click', () => {
-    if (bgMusic.paused) {
-      bgMusic.volume = 0.55;
-      bgMusic
-        .play()
-        .then(() => setMusicState(true))
-        .catch(() => setMusicState(false));
-    } else {
-      bgMusic.pause();
+    if (!ytReady || !ytPlayer) return;
+    const state = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
+    if (window.YT && state === window.YT.PlayerState.PLAYING) {
+      ytPlayer.pauseVideo();
       setMusicState(false);
+    } else {
+      startBackgroundMusic();
     }
   });
 }
