@@ -5,46 +5,27 @@
 const NIKKAH_TARGET_MS = new Date('2027-01-18T11:00:00+05:30').getTime();
 const RSVP_WHATSAPP_NUMBER = '971506127201';
 
-// 1. Splash Overlay & YouTube Background Music (rCiyNdXVRss)
+// 1. Splash Overlay & Continuous YouTube Background Music (rCiyNdXVRss)
 const splashOverlay = document.getElementById('splashOverlay');
 const openInvitationBtn = document.getElementById('openInvitationBtn');
-const musicBtn = document.getElementById('musicBtn');
 const YT_VIDEO_ID = 'rCiyNdXVRss';
 
 let ytPlayer = null;
 let ytReady = false;
-let wantAutoPlay = true;
-let userInteracted = false;
 
-function setMusicState(isPlaying) {
-  if (!musicBtn) return;
-  musicBtn.classList.toggle('playing', isPlaying);
-}
-
-function startBackgroundMusic() {
-  wantAutoPlay = true;
-  if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
-    try {
-      ytPlayer.unMute();
-      ytPlayer.setVolume(65);
-      ytPlayer.playVideo();
-      setMusicState(true);
-    } catch {
-      setMusicState(false);
-    }
-  }
-}
-
-function unlockAudioOnFirstGesture() {
-  if (userInteracted) return;
-  userInteracted = true;
-  if (wantAutoPlay) {
-    startBackgroundMusic();
+function ensureMusicPlaying() {
+  if (!ytReady || !ytPlayer || typeof ytPlayer.playVideo !== 'function') return;
+  try {
+    ytPlayer.unMute();
+    ytPlayer.setVolume(70);
+    ytPlayer.playVideo();
+  } catch {
+    // Ignore autoplay restriction until next gesture
   }
 }
 
 ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
-  document.addEventListener(evt, unlockAudioOnFirstGesture, { once: true, passive: true });
+  document.addEventListener(evt, ensureMusicPlaying, { passive: true });
 });
 
 window.onYouTubeIframeAPIReady = function () {
@@ -66,28 +47,21 @@ window.onYouTubeIframeAPIReady = function () {
     events: {
       onReady: () => {
         ytReady = true;
-        if (wantAutoPlay) {
-          try {
-            ytPlayer.unMute();
-            ytPlayer.setVolume(65);
-            ytPlayer.playVideo();
-          } catch {
-            // Fallback: start muted so it's ready to unmute on first tap
-            ytPlayer.mute();
-            ytPlayer.playVideo();
-          }
+        try {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(70);
+          ytPlayer.playVideo();
+        } catch {
+          ytPlayer.mute();
+          ytPlayer.playVideo();
         }
       },
       onStateChange: (event) => {
         if (!window.YT) return;
-        if (event.data === window.YT.PlayerState.PLAYING) {
-          setMusicState(true);
-        } else if (
-          event.data === window.YT.PlayerState.PAUSED ||
-          event.data === window.YT.PlayerState.CUED
+        if (
+          event.data === window.YT.PlayerState.ENDED ||
+          event.data === window.YT.PlayerState.PAUSED
         ) {
-          setMusicState(false);
-        } else if (event.data === window.YT.PlayerState.ENDED) {
           ytPlayer.playVideo();
         }
       },
@@ -110,24 +84,7 @@ if (openInvitationBtn && splashOverlay) {
       { once: true }
     );
 
-    if (musicBtn) {
-      musicBtn.classList.add('visible');
-    }
-
-    startBackgroundMusic();
-  });
-}
-
-if (musicBtn) {
-  musicBtn.addEventListener('click', () => {
-    if (!ytReady || !ytPlayer) return;
-    const state = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
-    if (window.YT && state === window.YT.PlayerState.PLAYING) {
-      ytPlayer.pauseVideo();
-      setMusicState(false);
-    } else {
-      startBackgroundMusic();
-    }
+    ensureMusicPlaying();
   });
 }
 
