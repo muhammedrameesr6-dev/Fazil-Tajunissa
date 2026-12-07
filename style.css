@@ -1103,6 +1103,29 @@ body {
   margin-bottom: 20px;
 }
 
+.rsvp-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.rsvp-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid rgba(45, 106, 79, 0.5);
+  background: linear-gradient(135deg, #1b4332, #2d6a4f, #40916c);
+  color: #ffffff;
+  text-decoration: none;
+  font-family: var(--font-eyebrow);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
 .rsvp-another-btn {
   padding: 10px 20px;
   border: 1px solid var(--line);

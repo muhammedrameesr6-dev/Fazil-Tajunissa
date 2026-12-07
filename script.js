@@ -5,6 +5,7 @@
 const STORAGE_KEY = 'fazil_tajunissa_rsvps_v1';
 const OWNER_PASSWORDS = ['FAZIL2027', '2027', 'FAZIL', 'TAJUNISSA'];
 const NIKKAH_TARGET_MS = new Date('2027-01-18T11:00:00+05:30').getTime();
+const RSVP_WHATSAPP_NUMBER = '971506127201';
 
 // 1. Splash Overlay & Background Music
 const splashOverlay = document.getElementById('splashOverlay');
@@ -230,8 +231,28 @@ function submitRsvpForm(event) {
   list.unshift(entry);
   saveStoredRsvps(list);
 
+  const waLines = [
+    'Assalamu Alaikum!',
+    "RSVP for Fazil & Tajunissa's Nikkah (18 Jan 2027)",
+    '',
+    `Name: ${name}`,
+    `Response: ${attending ? 'Joyfully Accepting' : 'Regretfully Declining'}`,
+  ];
+  if (attending) {
+    waLines.push(`Guests: ${guests} Person(s)`);
+  }
+  waLines.push(`Message & Wishes: ${message}`);
+
+  const waUrl = `https://wa.me/${RSVP_WHATSAPP_NUMBER}?text=${encodeURIComponent(waLines.join('\n'))}`;
+  const waLink = document.getElementById('rsvpWhatsappLink');
+  if (waLink) {
+    waLink.href = waUrl;
+  }
+
   form.hidden = true;
   successBox.hidden = false;
+
+  window.open(waUrl, '_blank', 'noopener,noreferrer');
 
   const ownerView = document.getElementById('ownerRsvpView');
   if (ownerView && ownerView.style.display !== 'none') {
