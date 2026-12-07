@@ -13,7 +13,8 @@ const YT_VIDEO_ID = 'rCiyNdXVRss';
 
 let ytPlayer = null;
 let ytReady = false;
-let wantAutoPlay = false;
+let wantAutoPlay = true;
+let userInteracted = false;
 
 function setMusicState(isPlaying) {
   if (!musicBtn) return;
@@ -33,6 +34,18 @@ function startBackgroundMusic() {
     }
   }
 }
+
+function unlockAudioOnFirstGesture() {
+  if (userInteracted) return;
+  userInteracted = true;
+  if (wantAutoPlay) {
+    startBackgroundMusic();
+  }
+}
+
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+  document.addEventListener(evt, unlockAudioOnFirstGesture, { once: true, passive: true });
+});
 
 window.onYouTubeIframeAPIReady = function () {
   if (!window.YT || !window.YT.Player) return;
@@ -54,7 +67,15 @@ window.onYouTubeIframeAPIReady = function () {
       onReady: () => {
         ytReady = true;
         if (wantAutoPlay) {
-          startBackgroundMusic();
+          try {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(65);
+            ytPlayer.playVideo();
+          } catch {
+            // Fallback: start muted so it's ready to unmute on first tap
+            ytPlayer.mute();
+            ytPlayer.playVideo();
+          }
         }
       },
       onStateChange: (event) => {
