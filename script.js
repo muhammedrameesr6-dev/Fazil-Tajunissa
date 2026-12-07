@@ -2,8 +2,6 @@
 // Fazil & Tajunissa — Nikkah Invitation Script
 // =========================================================
 
-const STORAGE_KEY = 'fazil_tajunissa_rsvps_v1';
-const OWNER_PASSWORDS = ['FAZIL2027', '2027', 'FAZIL', 'TAJUNISSA'];
 const NIKKAH_TARGET_MS = new Date('2027-01-18T11:00:00+05:30').getTime();
 const RSVP_WHATSAPP_NUMBER = '971506127201';
 
@@ -170,24 +168,7 @@ setInterval(updateCountdown, 1000);
   targets.forEach((el) => observer.observe(el));
 })();
 
-// 5. RSVP Form & LocalStorage Persistence
-function getStoredRsvps() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveStoredRsvps(list) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
+// 5. RSVP Form (WhatsApp Only)
 function toggleGuestCount(show) {
   const group = document.getElementById('guestCountGroup');
   if (group) {
@@ -218,19 +199,6 @@ function submitRsvpForm(event) {
   const attending = !attendEl || attendEl.value === 'accept';
   const guests = attending && guestsSelect ? guestsSelect.value : '0';
 
-  const entry = {
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    name,
-    attending,
-    guests,
-    message,
-    createdAt: new Date().toISOString(),
-  };
-
-  const list = getStoredRsvps();
-  list.unshift(entry);
-  saveStoredRsvps(list);
-
   const waLines = [
     'Assalamu Alaikum!',
     "RSVP for Fazil & Tajunissa's Nikkah (18 Jan 2027)",
@@ -253,11 +221,6 @@ function submitRsvpForm(event) {
   successBox.hidden = false;
 
   window.open(waUrl, '_blank', 'noopener,noreferrer');
-
-  const ownerView = document.getElementById('ownerRsvpView');
-  if (ownerView && ownerView.style.display !== 'none') {
-    renderOwnerRsvps();
-  }
 }
 
 function resetRsvpForm() {
@@ -269,142 +232,4 @@ function resetRsvpForm() {
   toggleGuestCount(true);
   successBox.hidden = true;
   form.hidden = false;
-}
-
-// 6. Owner Access Modal & Dashboard
-function openWishesUnlockModal() {
-  const modal = document.getElementById('wishesPassModal');
-  const input = document.getElementById('wishesPassInput');
-  const err = document.getElementById('ownerPassError');
-  if (!modal) return;
-
-  if (err) err.hidden = true;
-  if (input) input.value = '';
-  modal.classList.add('is-open');
-  if (input) input.focus();
-}
-
-function closeWishesUnlockModal() {
-  const modal = document.getElementById('wishesPassModal');
-  if (modal) modal.classList.remove('is-open');
-}
-
-function verifyWishesPassword() {
-  const input = document.getElementById('wishesPassInput');
-  const err = document.getElementById('ownerPassError');
-  if (!input) return;
-
-  const val = input.value.trim().toUpperCase();
-  if (OWNER_PASSWORDS.includes(val)) {
-    closeWishesUnlockModal();
-    const lockCard = document.getElementById('wishesLockCard');
-    const ownerView = document.getElementById('ownerRsvpView');
-    if (lockCard) lockCard.style.display = 'none';
-    if (ownerView) ownerView.style.display = 'block';
-    renderOwnerRsvps();
-  } else if (err) {
-    err.hidden = false;
-  }
-}
-
-function relockWishes() {
-  const lockCard = document.getElementById('wishesLockCard');
-  const ownerView = document.getElementById('ownerRsvpView');
-  if (ownerView) ownerView.style.display = 'none';
-  if (lockCard) lockCard.style.display = 'block';
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function renderOwnerRsvps() {
-  const list = getStoredRsvps();
-  const container = document.getElementById('rsvpListContainer');
-  const totalEl = document.getElementById('statTotalRsvps');
-  const accEl = document.getElementById('statAccepted');
-  const decEl = document.getElementById('statDeclined');
-  const guestsEl = document.getElementById('statTotalGuests');
-
-  const accepted = list.filter((item) => item.attending);
-  const declined = list.filter((item) => !item.attending);
-  const totalGuests = accepted.reduce((sum, item) => {
-    const n = parseInt(item.guests, 10);
-    return sum + (Number.isNaN(n) ? 5 : n);
-  }, 0);
-
-  if (totalEl) totalEl.textContent = String(list.length);
-  if (accEl) accEl.textContent = String(accepted.length);
-  if (decEl) decEl.textContent = String(declined.length);
-  if (guestsEl) guestsEl.textContent = String(totalGuests);
-
-  if (!container) return;
-  if (list.length === 0) {
-    container.innerHTML =
-      '<p style="text-align:center;color:var(--muted);font-style:italic;padding:16px 0;">No RSVPs recorded yet.</p>';
-    return;
-  }
-
-  container.innerHTML = list
-    .map(
-      (item) => `
-      <div class="rsvp-item-card">
-        <div class="rsvp-item-head">
-          <strong class="rsvp-item-name">${escapeHtml(item.name)}</strong>
-          <span class="rsvp-item-badge">${
-            item.attending ? `Accepting · ${escapeHtml(item.guests)} Guest(s)` : 'Declined'
-          }</span>
-        </div>
-        <p class="rsvp-item-msg">&ldquo;${escapeHtml(item.message)}&rdquo;</p>
-        <div class="rsvp-item-foot">
-          <span>${new Date(item.createdAt).toLocaleDateString()}</span>
-          <button type="button" class="rsvp-delete-btn" onclick="deleteRsvp('${escapeHtml(item.id)}')">Delete</button>
-        </div>
-      </div>`
-    )
-    .join('');
-}
-
-function deleteRsvp(id) {
-  const next = getStoredRsvps().filter((item) => item.id !== id);
-  saveStoredRsvps(next);
-  renderOwnerRsvps();
-}
-
-function exportRsvpsCsv() {
-  const list = getStoredRsvps();
-  const rows = [['Name', 'Status', 'Guests', 'Message', 'Date']];
-  list.forEach((item) => {
-    rows.push([
-      `"${String(item.name).replace(/"/g, '""')}"`,
-      item.attending ? 'Accepted' : 'Declined',
-      item.guests,
-      `"${String(item.message).replace(/"/g, '""')}"`,
-      item.createdAt,
-    ]);
-  });
-
-  const csv = rows.map((r) => r.join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'fazil-tajunissa-rsvps.csv';
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-// Enter key support in owner password modal
-const wishesPassInput = document.getElementById('wishesPassInput');
-if (wishesPassInput) {
-  wishesPassInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      verifyWishesPassword();
-    }
-  });
 }

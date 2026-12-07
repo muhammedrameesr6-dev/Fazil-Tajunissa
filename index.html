@@ -487,43 +487,6 @@
           <button type="button" class="rsvp-another-btn" onclick="resetRsvpForm()">Submit Another Response</button>
         </div>
       </div>
-
-      <div id="wishesLockCard" class="wishes-lock-card">
-        <div class="wlc-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <rect x="3" y="11" width="18" height="11" rx="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </div>
-        <h3 class="wlc-title">Private RSVPs &amp; Wishes</h3>
-        <p class="wlc-desc">Received RSVPs and guest wishes are privately stored for the host family.</p>
-        <button type="button" class="wlc-btn" onclick="openWishesUnlockModal()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          View RSVPs (Owner Login)
-        </button>
-      </div>
-
-      <div id="ownerRsvpView" class="owner-rsvp-view" style="display:none;">
-        <div class="wishes-lock-bar">
-          <span class="wlb-status">Owner View Unlocked</span>
-          <div class="wlb-actions">
-            <button type="button" class="wlb-btn export-btn" onclick="exportRsvpsCsv()">Export CSV</button>
-            <button type="button" class="wlb-btn" onclick="relockWishes()">Lock</button>
-          </div>
-        </div>
-
-        <div class="owner-stats-bar">
-          <div class="stat-pill"><strong id="statTotalRsvps">0</strong><span>Total</span></div>
-          <div class="stat-pill"><strong id="statAccepted">0</strong><span>Accepted</span></div>
-          <div class="stat-pill"><strong id="statDeclined">0</strong><span>Declined</span></div>
-          <div class="stat-pill"><strong id="statTotalGuests">0</strong><span>Guests</span></div>
-        </div>
-
-        <div id="rsvpListContainer" class="rsvp-list-container"></div>
-      </div>
     </div>
   </section>
 
@@ -553,20 +516,6 @@
       <line x1="2" y1="2" x2="22" y2="22"/>
     </svg>
   </button>
-
-  <!-- Owner Login Modal -->
-  <div id="wishesPassModal" class="owner-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
-    <div class="owner-modal-card">
-      <h3 class="owner-modal-title" id="ownerModalTitle">Owner Access</h3>
-      <p class="owner-modal-sub">Enter password to view received RSVPs &amp; wishes</p>
-      <input type="password" id="wishesPassInput" class="wish-input" placeholder="Enter password" autocomplete="off">
-      <p id="ownerPassError" class="owner-pass-error" hidden>Incorrect password. Please try again.</p>
-      <div class="owner-modal-actions">
-        <button type="button" class="owner-modal-btn primary" onclick="verifyWishesPassword()">View RSVPs</button>
-        <button type="button" class="owner-modal-btn" onclick="closeWishesUnlockModal()">Cancel</button>
-      </div>
-    </div>
-  </div>
 
   <!-- Optional Background Audio (add music.mp3 to folder to enable) -->
   <audio id="bgMusic" loop preload="none">
